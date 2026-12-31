@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "phase0-manifest-v1",
+  "capturedAt": "2026-07-29T21:47:58.6548933+08:00",
+  "repositoryBaseCommit": "3814dac48faaca9068fe162575a25a01bcefda7a",
+  "workingTreeState": "dirty-pre-existing",
+  "scope": "Current working-tree behavior, including user changes present before phase 0",
+  "phase0ProductionFilesModified": [],
+  "registryAlgorithmCount": 32,
+  "inventoryClassification": {
+    "preserve": 14,
+    "correct": 8,
+    "investigate": 10
+  },
+  "fixture": {
+    "schemaVersion": "phase0-fixture-v1",
+    "randomGenerator": "twister",
+    "seed": 72029,
+    "channels": 6,
+    "sourceLocations": 8,
+    "timePoints": 15,
+    "freeOrientations": 3
+  },
+  "verification": [
+    {
+      "matlabRelease": "R2025a",
+      "testsPassed": 14,
+      "testsFailed": 0,
+      "testsIncomplete": 0,
+      "checkcodeIssues": 0
+    },
+    {
+      "matlabRelease": "R2021a",
+      "testsPassed": 14,
+      "testsFailed": 0,
+      "testsIncomplete": 0,
+      "checkcodeIssues": 0
+    }
+  ],
+  "productionFileSha256": {
+    "Algorithms/seal_getAlgorithmRegistry.m": "a35baf3c856158728be80dca924f726fe340a0f7a8f54b1c08283b9e49956f61",
+    "app/SEAL_selectAlgorithm.m": "494d6a91f07d963532743ddd0fd4721d77d459d87e9145ebc577a21f49c751b8",
+    "core/functional/seal_runQuickSourceImaging.m": "3190bc764d83d14cdfe00cba7a28c2e4785dede814b57d29e93bed166619636d",
+    "core/functional/seal_runFolderBasedBatch.m": "9514aa427f88df26354cf96209158b22b7992a97659862f55a2ea3c6a290d60d",
+    "core/infos/ResultInfo.m": "82bdcd57fd634b5860b7472826db9e23bd30181cc331cbc3207862cc8d7409f6",
+    "core/nodes/ResultNode.m": "5df3c7793652c87ac01ac36dee0bcba8f136346483e75cf5e6d28b57f975bd14",
+    "Algorithms/MinimumL2Norm/seal_sLORETA.m": "3b247e5d39e073c72f806c4a53bb85c68abd59a4ce67bea66ee0a2947396f066",
+    "Algorithms/MinimumL2Norm/seal_LORETA.m": "1395c7b05baf3588b4730c3072a800e5b551b3aa0999661193315bd6957398ad",
+    "Algorithms/Spatio Temporal/seal_dMAP.m": "7d3ab7d02054f8e89cff05bc5b870effad4d3128c22281b0347457f0d91181da",
+    "Algorithms/Spatio Temporal/seal_MxNE.m": "7f31287271a1e1a9e125b36ddef1e55793ca988e7a3cd2119ba8605f80554b30"
+  }
+}
