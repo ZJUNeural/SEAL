@@ -12,7 +12,7 @@ root=fileparts(fileparts(mfilename('fullpath')));
 addpath(root); seal_setupValidatedAlgorithmLibrary();
 catalog=seal_getAlgorithmCatalog('refresh');
 fprintf('VALIDATED_CATALOG_COUNT=%d\n',numel(catalog.Algorithms));
-assert(numel(catalog.Algorithms)==41,'Expected 41 registered algorithms.');
+assert(numel(catalog.Algorithms)==31,'Expected 31 registered algorithms.');
 rng(8021,'twister');
 M=12;N=24;T=96;
 v=randn(N,3); v=75*v./sqrt(sum(v.^2,2)); f=convhull(v);
@@ -31,7 +31,7 @@ for nd=orientationCounts
     context=struct('Data',data,'Leadfield',L,'NoiseCovariance',eye(M), ...
         'NumOrientations',nd,'SourceSpaceInfo',space,'VertConn',a,'SamplingRate',250);
     % Supply explicit component-space resources without changing the RNG
-    % stream or context of the original 31 solvers.
+    % stream or context of other solvers.
     [basis,~]=qr(L',0);
     mu=linspace(.05,.95,size(basis,2))';
     regions=struct('K',L,'Basis',basis,'Eigenvalues',mu);
@@ -43,10 +43,6 @@ for nd=orientationCounts
             for key=spec.Requirements.ResourceFields
                 context.(key{1})=resources.(key{1});
             end
-        end
-        % MSWavelet_v52 uses local frames for one signed output per vertex.
-        if nd==1 && strcmp(spec.ID,'MSWavelet_v52')
-            context.Leadfield={L,circshift(L,1,2),circshift(L,2,2)};
         end
         if ~ismember(nd,spec.Capabilities.Orientations),continue;end
         rec=struct('id',spec.ID,'orientations',nd,'solver',which(spec.Execution.Solver), ...

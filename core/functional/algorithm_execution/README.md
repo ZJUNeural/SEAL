@@ -124,8 +124,6 @@ The registered hooks are:
   free orientation combined with `LearnNoise=true`;
 - `seal_prepareUSTAR`: preserves `MicrostateMaps` as a context resource and
   maps `uSTARRunAlgorithm` to `RunAlgorithm` when needed;
-- `seal_prepareDSPN`: expands the scalar initial covariance to one value per
-  leadfield component;
 - `seal_prepareMCMV`: converts the logical `Verbose` value to solver numeric
   `0` or `1`.
 

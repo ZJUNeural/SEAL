@@ -72,7 +72,7 @@ scores = seal_mc_evaluate_estimate(struct(), X, t.source, ...
     t.activeIndices, t.seedVertices, t.cortex, t.cfg);
 ```
 
-固定基准也可在 MATLAB 中直接调用[球模型](../Algorithms/benchmarks/external_reference_20261205/generate_reference_cases.p)和 [BEM](../Algorithms/benchmarks/bem_reference_20261207/generate_bem_cases.p) 脚本。第二参数传入空矩阵时只在内存中生成。BEM 先对选出的顶点排序再计算权重，避免距离顺序和索引顺序不一致。
+固定基准也可在 MATLAB 中直接调用[球模型](../Algorithms/benchmarks/external_reference_20261205/generate_reference_cases.m)和 [BEM](../Algorithms/benchmarks/bem_reference_20261207/generate_bem_cases.m) 脚本。第二参数传入空矩阵时只在内存中生成。BEM 先对选出的顶点排序再计算权重，避免距离顺序和索引顺序不一致。
 
 ```matlab
 cfg = seal_mc_default_config('bem8');

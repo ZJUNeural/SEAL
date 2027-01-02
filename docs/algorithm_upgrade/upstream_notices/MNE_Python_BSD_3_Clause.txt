@@ -1,4 +1,4 @@
-Algorithms/Spatiotemporal methods/private/seal_tfmxne_bcd.p
+Algorithms/Spatiotemporal methods/private/seal_tfmxne_bcd.m
 Adapted from MNE-Python1.6.0 mxne_optim.py (BSD-3-Clause).
 Upstream authors: Alexandre Gramfort, Daniel Strohmeier, Mathurin Massias.
 Copyright © 2011-2022, authors of MNE-Python

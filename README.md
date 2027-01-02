@@ -16,10 +16,10 @@
 
 Use MATLAB R2022b or later with Signal Processing Toolbox. Some wavelet features also require Wavelet Toolbox.
 
-> [!IMPORTANT]
-> 启动时，SEAL 会检查每个注册项能否在本项目的 `Algorithms/` 中找到求解器。当前版本有部分注册项缺少对应的求解器，初始化会在 `seal_IRES` 处停止。请先核对[注册文件和求解器](#algorithms)。
+> [!NOTE]
+> 本版使用 MATLAB 源文件。升级时请使用干净的目录，避免旧版同名 P-code 文件优先加载。启动时 SEAL 会检查各求解器的路径。
 >
-> At startup, SEAL checks that every registered solver resolves inside this project's `Algorithms/` directory. Some registered solvers are missing from the current checkout, so initialization stops at `seal_IRES`. Check the [registry and solver files](#algorithms) before running the examples.
+> This release ships MATLAB source files. Install it in a clean directory so that older P-code files cannot shadow the source. SEAL checks the solver paths at startup.
 
 ### 安装与启动 · Installation and launch
 
@@ -55,9 +55,9 @@ The launcher loads the required modules, keeps the current working directory, an
 <a id="algorithms"></a>
 ## 算法与注册表 · Algorithms and registry
 
-[Registry V2](Algorithms/registry/README.md) 为每个算法保留独立的注册文件。发行版使用 MATLAB P-code（`.p`）分发求解器、注册函数和参考模型生成器。算法包括 MNE、sLORETA、eLORETA、LCMV、MCMV、FOCUSS、DeESI、SmoothChampagne 和 uSTAR。
+[Registry V2](Algorithms/registry/README.md) 为每个算法保留独立的注册文件。本版提供 31 个注册算法，求解器、注册函数和参考模型生成器均为 MATLAB 源文件（`.m`）。算法包括 MNE、sLORETA、eLORETA、LCMV、MCMV、FOCUSS、DeESI、SmoothChampagne 和 uSTAR。
 
-[Registry V2](Algorithms/registry/README.md) gives each algorithm its own registration file. The distribution ships solvers, registration functions, and reference model generators as MATLAB P-code (`.p`). Methods include MNE, sLORETA, eLORETA, LCMV, MCMV, FOCUSS, DeESI, SmoothChampagne, and uSTAR.
+[Registry V2](Algorithms/registry/README.md) gives each algorithm its own registration file. This release includes 31 registered algorithms and distributes solvers, registration functions, and reference model generators as MATLAB source files (`.m`). Methods include MNE, sLORETA, eLORETA, LCMV, MCMV, FOCUSS, DeESI, SmoothChampagne, and uSTAR.
 
 **检查安装 · Check your installation**
 
@@ -79,9 +79,9 @@ disp(table(ids(missing), solvers(missing), 'VariableNames', {'ID','Solver'}))
 
 **查看参数 · Inspect parameters**
 
-安装完整后，在无界面脚本中先初始化 SEAL。以下示例列出算法标识并读取 DeESI 的参数定义。部分算法需要额外的皮层几何信息、基矩阵或特征值，详见[扩展算法输入要求](Algorithms/registry/README.md#native-method-inputs)。
+在无界面脚本中先初始化 SEAL。以下示例列出算法标识并读取 DeESI 的参数定义。部分算法需要额外的皮层几何信息、基矩阵或特征值，详见[扩展算法输入要求](Algorithms/registry/README.md#native-method-inputs)。
 
-With a complete installation, initialize SEAL before calling solvers from a script. This example lists algorithm IDs and retrieves the DeESI specification. Some methods require cortical geometry, a basis matrix, or eigenvalues. See [Native method inputs](Algorithms/registry/README.md#native-method-inputs) for the required fields and source orientations.
+Initialize SEAL before calling solvers from a script. This example lists algorithm IDs and retrieves the DeESI specification. Some methods require cortical geometry, a basis matrix, or eigenvalues. See [Native method inputs](Algorithms/registry/README.md#native-method-inputs) for the required fields and source orientations.
 
 ```matlab
 seal_setupValidatedAlgorithmLibrary();
@@ -185,9 +185,9 @@ Result metadata includes `ExecutionPolicy`, `ExecutionPolicyReport`, and `NoiseW
 
 ### 测试 · Tests
 
-在仓库根目录运行以下测试，检查独立注册项和 Monte Carlo 功能。部分历史开发测试需要算法源码或本地数据。
+在仓库根目录运行以下测试，检查独立注册项和 Monte Carlo 功能。部分历史开发测试针对旧版接口或需要本地数据。
 
-Run these tests from the repository root to check independent registrations and Monte Carlo workflows. Some historical development tests require solver source files or local datasets.
+Run these tests from the repository root to check independent registrations and Monte Carlo workflows. Some historical development tests target older interfaces or require local datasets.
 
 ```matlab
 results = runtests('test/TestIndependentAlgorithmRegistry.m');

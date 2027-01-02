@@ -1,6 +1,6 @@
 # Registry V2
 
-This release ships MATLAB P-code for all bundled Algorithms functions, including the 41 registry definitions. The source filenames below describe the developer workflow. Use the public catalog and spec functions to inspect the installed definitions. Keep edits in the source tree and rebuild before distribution.
+This release includes 31 independent MATLAB source definitions and their solvers. Use a clean installation directory when upgrading from P-code. A stale .p file can shadow the new source or register a method that is no longer bundled.
 
 Each registered solver owns one `seal_spec_<ID>.m` function. The function returns a complete `seal_createAlgorithmSpec` structure. The filename, function name and canonical ID must agree. Keep solver names, aliases, parameters, version, input bindings, hooks and output rules in that file.
 
@@ -20,26 +20,19 @@ results = runtests('test/TestIndependentAlgorithmRegistry.m');
 assertSuccess(results);
 ```
 
-The GUI view is derived from each spec by `seal_getAlgorithmRegistry`. The 41 registered IDs include the ten native methods below under Sparse and Bayesian Methods. `seal_getValidatedExtensionCatalog` is a compatibility view of these same specs. `seal_runValidatedExtension` still accepts the original positional calls.
+The GUI derives its tree from the registered specs. The three methods below belong to Sparse and Bayesian Methods. `seal_getValidatedExtensionCatalog` lists their native interfaces, and `seal_runValidatedExtension` accepts their original positional calls.
 
 ## Native method inputs
 
-Supply the fields in the table alongside `Data` and `Leadfield` in the `seal_runAlgorithm` context. Set `NumOrientations` to match the leadfield. Omit `NoiseCovariance` to use the native empty default in direct runner calls. GUI and batch execution apply the selected sensor preprocessing policy first. Vector, matrix and other advanced options are available through the parameter struct, including options hidden in the GUI. The two solvers with an `opts` argument receive the resolved options as one struct.
+In the `seal_runAlgorithm` context, supply `Data` and the resources listed below. Set `NumOrientations` to match the leadfield. Omit `NoiseCovariance` for the native empty default in direct calls. The GUI and batch runner apply the selected sensor preprocessing policy first.
 
 | ID | Required resources and orientation |
 | --- | --- |
-| MSWavelet_v43 | Fixed orientation. SourceSpaceInfo with Vertices and Faces or VertConn. |
-| MSWavelet_v52 | SourceSpaceInfo with geometry. Use vertex-major Cartesian XYZ columns with 3 orientations, or set context.Leadfield to {L_n,L_t1,L_t2} with 1 signed output per vertex. |
-| multiscale_esi | SourceSpaceInfo.VertConn. Supports 1 or 3 orientations. |
 | GBF_SourceImaging | Basis, Eigenvalues. Basis rows correspond to leadfield columns. |
 | GBF_SourceImaging_MultiRegion | RegionModels struct array with K, Basis and Eigenvalues per region. The concatenation [RegionModels.K] defines the leadfield and source order. A separate Leadfield is optional in the runner and must match when supplied. |
 | LBO_StructuredARD | Basis, Eigenvalues. Each reference eigenvalue must be strictly between 0 and 1. |
-| EB_GlobalCoarseLocal_Stage1 | Fixed orientation. Supply SourceSpaceInfo with cortical geometry. |
-| VB_LBO_NonstationaryCov | Fixed orientation. Phi, Eigenvalues and SourceSpaceInfo. |
-| VB_LBO_VisibilityCov | Fixed orientation. Phi, Eigenvalues and SourceSpaceInfo. Include VertConn unless supplying LocalMasks. |
-| lbo_esi | SourceSpaceInfo with Vertices and Faces, or VertConn. Supports 1 or 3 orientations. For a covariance fit use a square Data matrix, InputIsCovariance=true and EffectiveSamples. This mode returns SolverInfo and an empty RawSource. |
 
-In the GUI, **Load inputs (.mat)** reads the named variables `Basis` and `Eigenvalues`, `Phi` and `Eigenvalues`, or `RegionModels` for the five methods requiring external resources. The supplied basis and region order must match the active leadfield. No spectrum is synthesized or rescaled by the registry. In batch tasks put these resources in `Parameters`. For Monte Carlo use `cfg.algorithmOptions.ByAlgorithm.(id)` with resources matching the trial model. Existing experiment presets keep their algorithm selections.
+In the GUI, **Load inputs (.mat)** reads either `Basis` and `Eigenvalues` or `RegionModels`. The supplied basis and region order must match the active leadfield. No spectrum is synthesized or rescaled by the registry. In batch tasks put these resources in `Parameters`. For Monte Carlo use `cfg.algorithmOptions.ByAlgorithm.(id)` with resources matching the trial model. Existing experiment presets keep their algorithm selections.
 
 ```matlab
 seal_setupValidatedAlgorithmLibrary();

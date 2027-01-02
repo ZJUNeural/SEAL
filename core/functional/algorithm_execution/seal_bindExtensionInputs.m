@@ -28,31 +28,6 @@ if ismember('RegionModels',fields) && present(c,'RegionModels')
     end
     c.RegionModels = seal_alignRegionalLeadfields(c.RegionModels,c.Leadfield,c.Leadfield);
 end
-if strcmp(spec.ID,'MSWavelet_v52') && present(c,'Leadfield')
-    if iscell(c.Leadfield)
-        c.LocalTriad = c.Leadfield;
-        if numel(c.LocalTriad)~=3
-            error('SEAL:Extension:Triad','Expected {L_n,L_t1,L_t2}.');
-        end
-        c.Leadfield = c.LocalTriad{1};
-    end
-    if present(c,'LocalTriad')
-        t = c.LocalTriad;
-        if ~iscell(t) || numel(t)~=3 || ~isequal(t{1},c.Leadfield) || ...
-                ~all(cellfun(@(x) isnumeric(x) && isreal(x) && ...
-                isequal(size(x),size(c.Leadfield)) && all(isfinite(x(:))),t))
-            error('SEAL:Extension:Triad','Local leadfields must have matching finite dimensions.');
-        end
-        nd = 1;
-    else
-        nd = 3;
-    end
-    if present(c,'NumOrientations') && ~isequal(c.NumOrientations,nd)
-        error('SEAL:Extension:Orientations', ...
-            'MSWavelet_v52 needs XYZ triples or a cell of three local leadfields.');
-    end
-    c.NumOrientations = nd;
-end
 if ~present(c,'NumOrientations') && ~present(space,'Vertices') && ...
         ~present(space,'VertConn') && ~present(c,'VertConn')
     c.NumOrientations = 1;

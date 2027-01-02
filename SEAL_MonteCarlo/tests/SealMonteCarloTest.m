@@ -35,7 +35,7 @@ classdef SealMonteCarloTest < matlab.unittest.TestCase
             [row,x] = seal_mc_solve_trial(t,'DeESI');
             tc.assertEqual(row.status,"ok",char(row.error_message));
             tc.verifySize(x,size(t.source));
-            tc.verifyTrue(endsWith(row.solver_file,'seal_debiased_GroupLasso_v2.p'));
+            tc.verifyTrue(endsWith(row.solver_file,'seal_debiased_GroupLasso_v2.m'));
             for name = {'LOGURA','GroupLasso','GroupLasso_v2','GL2','seal_debiased_GroupLasso_v2'}
                 row = seal_mc_solve_trial(t,name{1});
                 tc.verifyEqual([row.status row.failed_stage],["failed" "solver"]);
@@ -48,7 +48,7 @@ classdef SealMonteCarloTest < matlab.unittest.TestCase
             [row,x] = seal_mc_solve_trial(t,'dMAP');
             tc.assertEqual(row.status,"ok",char(row.error_message));
             tc.verifySize(x,size(t.source));
-            tc.verifyTrue(endsWith(row.solver_file,'seal_dMAP.p'));
+            tc.verifyTrue(endsWith(row.solver_file,'seal_dMAP.m'));
         end
         function fixedSeedRepeats(tc)
             c = struct('Vertices',.02*eye(3),'Faces',[1 2 3],'VertConn',sparse(ones(3)-eye(3)));

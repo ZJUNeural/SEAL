@@ -10,7 +10,7 @@ if strcmp(cfg.profile,'bem8'), name = 'generate_bem_cases'; end
 old = path;
 cleanup = onCleanup(@() path(old));
 addpath(folder,'-begin');
-assert(strcmpi(which(name),fullfile(folder,[name '.p'])),'Unexpected reference generator on path.');
+assert(strcmpi(which(name),fullfile(folder,[name '.m'])),'Unexpected reference generator on path.');
 if strcmp(cfg.profile,'bem8')
     [c,m] = generate_bem_cases(cfg.paths.gainFile,[],s.referenceId);
 else

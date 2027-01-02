@@ -19,8 +19,8 @@ files = {fullfile(root,'seal_mc_load_forward_model.m'),fullfile(root,'seal_mc_ru
     fullfile(root,'seal_mc_scenarios.m'),fullfile(root,'private','seal_mc_seed.m')};
 if ismember(cfg.profile,{'bem8','sphere16'})
     assert(numel(models)==1,'Fixed cases use one combined model file.');
-    name = 'generate_reference_cases.p';
-    if strcmp(cfg.profile,'bem8'), name = 'generate_bem_cases.p'; end
+    name = 'generate_reference_cases.m';
+    if strcmp(cfg.profile,'bem8'), name = 'generate_bem_cases.m'; end
     files = [files {fullfile(root,'private','seal_mc_reference_trial.m'), ...
         fullfile(recipe.paths.referenceDataDir,name)}];
 end

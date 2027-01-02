@@ -68,7 +68,7 @@ layers:
 
 1. **Plan tests for every registered algorithm.** These build the exact
    invocation without entering numerical solver code.  They are mandatory for
-   all 30 active algorithms.
+   all active algorithms.
 2. **Small real-execution tests.** These execute the solvers that were shown to
    be lightweight and deterministic on the Phase 0 fixture.  They check
    routing, output shape, finiteness, and selected direct-call parity.
@@ -124,8 +124,6 @@ dependent on field order.
 High-value routing assertions are:
 
 - MNE receives prepared depth information through `DepthLeadfield`;
-- dSPN expands `InitialSourceCovScale` to an `InitialSourceCov` vector with one
-  value per leadfield component;
 - uSTAR maps registry key `uSTARRunAlgorithm` to solver key `RunAlgorithm`;
 - TS_Champagne routes `PeakThreshold`, `ExpansionHops_k`, and
   `BasisOrders_p`;
@@ -169,8 +167,7 @@ result to a direct solver call using identical resolved inputs:
 - LORETA for `Data + Leadfield + SourceSpaceInfo`;
 - dMAP for `Data + Leadfield + VertConn`;
 - MxNE for free-orientation dynamic location output;
-- LCMV for the scalar/component output switch;
-- dSPN for its prepare hook.
+- LCMV for the scalar/component output switch.
 
 Parity assertions should report both absolute and relative error.  A useful
 initial rule for this deterministic fixture is:
@@ -250,7 +247,6 @@ real call may be added to an opt-in/nightly suite.
 | Champagne | Data + Leadfield | Execute | bounded SBL iteration |
 | TS_Champagne | Data + Leadfield + VertConn | Plan | nested Champagne stages and bases |
 | SmoothChampagne | Data + Leadfield + SourceSpaceInfo | Plan | tiled smooth-kernel SBL |
-| IRES | Data + Leadfield + SourceSpaceInfo | Plan | nested outer/ADMM iterations |
 | FOCUSS | Data + Leadfield | Execute | bounded sparse iteration |
 | Lq_ADMM | Data + Leadfield | Execute | bounded ADMM iteration |
 | uSTAR | Data + Leadfield + SourceSpaceInfo | Plan | microstate/temporal-basis branch |
@@ -260,11 +256,9 @@ real call may be added to an opt-in/nightly suite.
 | MxNE | Data + Leadfield | Execute | dynamic output layout |
 | irMxNE | Data + Leadfield | Execute | bounded reweighting and dynamic layout |
 | FASTIRES | Data + Leadfield + SourceSpaceInfo | Plan | multiple nested iterative loops |
-| VSSI_Lp | Data + Leadfield + SourceSpaceInfo | Plan | graph ADMM path |
 | VSSI_GGD | Data + Leadfield + SourceSpaceInfo | Plan | outer/ADMM/IRLS and stochastic probes |
 | STOUT | Data + Leadfield | Plan | reference-spectrum and spectral constraints |
 | dMAP | Data + Leadfield + VertConn | Execute | graph route and parity |
-| dSPN | Data + Leadfield + VertConn | Execute | prepare hook and dynamic state model |
 | debiased_GroupLasso | Data + Leadfield | Plan | group-lasso/debias workflow |
 | SISSY_L21 | Data + Leadfield + SourceSpaceInfo | Plan | graph/group sparse optimization |
 | TFMxNE | Data + Leadfield | Execute | time-frequency and dynamic layout |
@@ -295,7 +289,6 @@ testing convergence quality in a contract suite:
 | MxNE | `SolverMaxIter=10`, `SolverTolerance=1e-3`, `Debias=false`, `PCAWhitening=false` |
 | irMxNE | MxNE values plus `NumIRMXNEIter=2` |
 | dMAP | `max_iter=2`, `tol=0` |
-| dSPN | `max_iter=2`, `riccati_iter=5`, `smooth_pass=false` |
 | TFMxNE | `TimeStep=2`, `WindowSize=8`, `MaxIterations=5`, `Tolerance=1e-3`, `Debias=false` |
 | MCMV | `MaxIterations=2`, `Verbose=false` |
 | LCMV | `RegularizationParameter=0.05`; test both `ScalarBeamformer` values |
@@ -306,7 +299,7 @@ These overrides belong in the test data, not in production defaults.
 
 Phase 2 runner work is complete only when:
 
-1. all 30 active algorithm specifications produce an exact, inspectable invocation
+1. all active algorithm specifications produce an exact, inspectable invocation
    plan;
 2. all 17 execute-class algorithms pass bounded real execution in MATLAB
    R2021a;

@@ -23,7 +23,7 @@ results = run_phase1_tests();
 
 The suite checks:
 
-- exactly 30 active independent specs and one source file per canonical ID;
+- exactly 31 active independent specs and one source file per canonical ID;
 - catalog schema, categories, deterministic ordering, and aliases;
 - agreement with the frozen phase-0 inventory and legacy registry snapshot;
 - default and override parameter resolution;
@@ -31,7 +31,6 @@ The suite checks:
 - explicit dynamic-output contracts for MxNE, irMxNE, TFMxNE, and LCMV;
 - all phase-0 characterization and numerical parity tests.
 
-The immutable Phase-0 inventory still contains 32 historical entries.
-`LOGURA` and standalone `sSTARTS` are retired from the active catalog; current
-tests exclude those two IDs when comparing the active registry with the
-frozen baseline.
+The immutable Phase-0 inventory contains 32 historical entries. Catalog
+coverage accounts for six retired identifiers and five additions. Only the
+31 current definitions in Algorithms/registry are loaded at runtime.

@@ -33,8 +33,8 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
 
             testCase.verifyEqual(catalog.SchemaVersion, '2.0');
             testCase.verifyNumElements(catalog.Categories, 4);
-            testCase.verifyNumElements(catalog.Algorithms, 30);
-            testCase.verifyNumElements(catalog.SourceFiles, 30);
+            testCase.verifyNumElements(catalog.Algorithms, 31);
+            testCase.verifyNumElements(catalog.SourceFiles, 31);
             testCase.verifyEqual( ...
                 {catalog.Categories.ID}, ...
                 {'minL2', 'beamformer', 'sparse', 'spatio'});
@@ -47,9 +47,9 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
             inventory = testCase.activeInventory(testCase.readInventory());
             testCase.verifyEqual( ...
                 sort(identifiers(:)), ...
-                sort(cellstr(inventory.AlgorithmID)), ...
+                sort([cellstr(inventory.AlgorithmID); testCase.addedAlgorithmIDs()]), ...
                 ['Catalog coverage differs from the active phase-0 ' ...
-                 'inventory after retired algorithms are excluded.']);
+                 'inventory adjusted for algorithm additions and removals.']);
             testCase.verifyFalse(any(ismember( ...
                 identifiers, testCase.retiredAlgorithmIDs())));
 
@@ -80,7 +80,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
             files = dir(fullfile( ...
                 testCase.RegistryFolder, 'seal_spec_*.m'));
             files = files(~[files.isdir]);
-            testCase.verifyNumElements(files, 30);
+            testCase.verifyNumElements(files, 31);
 
             discoveredFunctions = cell(1, numel(files));
             discoveredIDs = cell(1, numel(files));
@@ -101,8 +101,8 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
             end
 
             testCase.verifyEqual( ...
-                numel(unique(discoveredFunctions)), 30);
-            testCase.verifyEqual(numel(unique(discoveredIDs)), 30);
+                numel(unique(discoveredFunctions)), 31);
+            testCase.verifyEqual(numel(unique(discoveredIDs)), 31);
             testCase.verifyEqual( ...
                 sort(discoveredIDs(:)), ...
                 sort({catalog.Algorithms.ID}.'));
@@ -126,7 +126,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
             testCase.verifyTrue(isValid);
             testCase.verifyEqual(report.SchemaVersion, '2.0');
             testCase.verifyEqual(report.CategoryCount, 4);
-            testCase.verifyEqual(report.AlgorithmCount, 30);
+            testCase.verifyEqual(report.AlgorithmCount, 31);
             testCase.verifyEmpty(report.Errors);
             testCase.verifyEmpty(report.Warnings);
         end
@@ -139,7 +139,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
                 model.SchemaVersion, ...
                 'seal-algorithm-tree-model-v1');
             testCase.verifyEqual(model.CategoryCount, 4);
-            testCase.verifyEqual(model.LeafCount, 30);
+            testCase.verifyEqual(model.LeafCount, 31);
             testCase.verifyEqual( ...
                 {model.Categories.ID}, ...
                 {catalog.Categories.ID});
@@ -158,7 +158,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
                     {disabledModel.Categories( ...
                     categoryIndex).Children.NodeData}]; %#ok<AGROW>
             end
-            testCase.verifyEqual(disabledModel.LeafCount, 29);
+            testCase.verifyEqual(disabledModel.LeafCount, 30);
             testCase.verifyFalse(any(strcmp(disabledIDs, disabledID)));
         end
 
@@ -199,7 +199,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
             expectedIDs = fieldnames(expected);
             actualIDs = fieldnames(actual);
 
-            testCase.verifyEqual(sort(actualIDs), sort(expectedIDs));
+            testCase.verifyEqual(sort(actualIDs), sort([expectedIDs; testCase.addedAlgorithmIDs()]));
             for index = 1:numel(expectedIDs)
                 identifier = expectedIDs{index};
                 testCase.verifyEqual( ...
@@ -215,7 +215,7 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
                 'seal_MNE', 'MNE'
                 'Smooth-Cham', 'SmoothChampagne'
                 'SI-STBF', 'STBFSI'
-                'DeESI', 'debiased_GroupLasso'
+                'DeESI', 'DeESI'
                 };
 
             for index = 1:size(cases, 1)
@@ -407,8 +407,13 @@ classdef TestAlgorithmCatalogContract < matlab.unittest.TestCase
                 testCase.retiredAlgorithmIDs()), :);
         end
 
+        function identifiers = addedAlgorithmIDs(~)
+            identifiers = {'DeESI'; 'VSSI_ARD'; 'GBF_SourceImaging'; ...
+                'GBF_SourceImaging_MultiRegion'; 'LBO_StructuredARD'};
+        end
+
         function identifiers = retiredAlgorithmIDs(~)
-            identifiers = {'LOGURA', 'sSTARTS'};
+            identifiers = {'LOGURA','sSTARTS','IRES','VSSI_Lp','dSPN','debiased_GroupLasso'};
         end
 
         function result = legacyContainsKey(~, parameters, key)

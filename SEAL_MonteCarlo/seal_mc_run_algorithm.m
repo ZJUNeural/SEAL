@@ -9,7 +9,7 @@ if ~isfield(cfg,'paths')
 end
 root = cfg.paths.algorithmRoot;
 runner = fullfile(cfg.paths.sealRoot,'core','functional','algorithm_execution','seal_runAlgorithm.m');
-if ~strcmpi(which('seal_getAlgorithmCatalog'),fullfile(root,'seal_getAlgorithmCatalog.p')) || ...
+if ~strcmpi(which('seal_getAlgorithmCatalog'),fullfile(root,'seal_getAlgorithmCatalog.m')) || ...
         ~strcmpi(which('seal_runAlgorithm'),runner)
     restore = seal_mc_setup(cfg,'solver'); %#ok<NASGU>
 end

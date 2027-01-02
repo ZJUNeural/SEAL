@@ -118,7 +118,6 @@ semantically interchangeable:
 
 - TS-Champagne requires numeric/logical `VertConn`, so a Cortex struct is
   invalid.
-- dSPN requires numeric/logical `VertConn`, so a Cortex struct is invalid.
 - dMAP explicitly accepts either a graph or a struct, so it happens to work.
 - BESTIES and STBFSI use `varargin`; `abs(nargin)==3` causes Batch not to pass
   the Cortex object. BESTIES can then lack its required VertConn.

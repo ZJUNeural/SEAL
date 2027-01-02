@@ -13,11 +13,11 @@ end
 
 function testIndividualSpecsMatchCatalog(testCase)
     registry = testCase.TestData.registry;
-    files = dir(fullfile(registry, 'seal_spec_*.p'));
+    files = dir(fullfile(registry, 'seal_spec_*.m'));
     catalog = seal_getAlgorithmCatalog('refresh');
     testCase.verifyNumElements(files, numel(catalog.Algorithms));
     testCase.verifyEqual(sort({files.name}), ...
-        sort(strcat('seal_spec_', {catalog.Algorithms.ID}, '.p')));
+        sort(strcat('seal_spec_', {catalog.Algorithms.ID}, '.m')));
 
     for k = 1:numel(files)
         file = fullfile(registry, files(k).name);
@@ -39,13 +39,13 @@ function testSingleSpecWithoutOtherAlgorithms(testCase)
     testCase.addTeardown(@rmdir, folder, 's');
     copyfile(fullfile(registry, 'private'), fullfile(folder, 'private'));
     for name = {'seal_createAlgorithmSpec','seal_createParameterSpec','seal_spec_DeESI'}
-        copyfile(fullfile(registry, [name{1} '.p']), folder);
+        copyfile(fullfile(registry, [name{1} '.m']), folder);
     end
     originalPath = path;
     testCase.addTeardown(@path, originalPath);
     rmpath(registry);
     addpath(folder, '-begin');
-    testCase.assertEqual(which('seal_spec_DeESI'), fullfile(folder, 'seal_spec_DeESI.p'));
+    testCase.assertEqual(which('seal_spec_DeESI'), fullfile(folder, 'seal_spec_DeESI.m'));
     spec = seal_spec_DeESI();
     testCase.verifyEqual(spec.ID, 'DeESI');
     testCase.verifyEmpty(spec.Aliases);

@@ -2,8 +2,6 @@
 *.asv
 *.m~
 *.p
-!/Algorithms/**/*.p
-/Algorithms/**/*.m
 /Algorithms/**/*.mlx
 *.mex*
 *.log

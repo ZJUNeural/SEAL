@@ -57,11 +57,11 @@ function peakMem = estimatePeakMemory(algName, nCh, nSrc, nT, nO)
         case 'FOCUSS'
             peakMem = baseMem + (3*M*T + 2*N^2 + M*N) * B;
             
-        case {'IRES','FASTIRES'}
+        case 'FASTIRES'
             peakMem = baseMem + (4*M*T + M^2) * B;  % 含 Laplacian
 
-        % VSSI-Lp: source, edge-domain primal/dual buffers, and sensor solve
-        case {'VSSI_Lp','VSSI_GGD'}
+        % VSSI-GGD: source, edge-domain primal/dual buffers, and sensor solve
+        case 'VSSI_GGD'
             peakMem = baseMem + (12*M*T + 2*M*N + N^2) * B;
 
         case 'STOUT'
@@ -70,10 +70,6 @@ function peakMem = estimatePeakMemory(algName, nCh, nSrc, nT, nO)
         case {'SISSY_L21','dMAP'}
             peakMem = baseMem + (3*M*T + M^2) * B;
 
-        case 'dSPN'
-            % Low-memory state-space solve: source trajectories plus Kalman gain buffers.
-            peakMem = baseMem + (4*M*T + 3*M*N + 4*N^2 + M) * B;
-            
         case 'TFMxNE'
             % 时频字典 K 倍膨胀，取 K=10 估
             K = 10;
