@@ -1,82 +1,142 @@
 # SEAL
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2022b+-blue.svg)](https://www.mathworks.com/products/matlab.html)
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2022b%2B-blue.svg)](https://www.mathworks.com/products/matlab.html)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-SEAL 是一个用于 EEG 源成像分析的 MATLAB 平台，提供完整的数据管理、预处理、源成像算法和可视化功能。
+**SEAL** 是一款用于 EEG 源成像的 MATLAB 工具箱。你可以在图形界面中管理数据、预处理信号、估计并显示皮层源活动，也可以通过脚本生成仿真数据、比较算法并回放实验。
 
-## 主要特性
+**SEAL** is a MATLAB toolbox for EEG source imaging. Use the graphical interface to organize recordings, preprocess signals, and visualize estimated cortical activity. Use the scripting interface to simulate data, compare solvers, and replay experiments.
 
-- **节点系统**: 采用树形节点系统管理所有数据，所有节点继承自 `BaseNode` 抽象基类
-- **数据与元数据分离**: 真实数据存储在文件系统中，内存中仅维护元数据和路径引用
-- **按需加载**: 大数据集按需加载，避免内存溢出
-- **可扩展架构**: 支持插件和算法扩展
+[快速开始 · Quick start](#quick-start) · [算法 · Algorithms](#algorithms) · [仿真 · Simulation](#simulation) · [文档 · Documentation](#documentation) · [贡献者 · Contributors](#contributors)
 
-## 功能特性
+<a id="quick-start"></a>
+## 快速开始 · Quick start
 
-### 核心功能
+需要 MATLAB R2022b 或更高版本和 Signal Processing Toolbox。部分小波功能还需要 Wavelet Toolbox。
 
-- **数据管理**: 基于节点系统的数据管理，支持项目、协议、会话、数据的多级组织
-- **数据导入**: 支持多种格式的 EEG/MEG 数据导入
-- **预处理**: 提供完整的预处理流程，包括滤波、降采样、重参考、插值、拉普拉斯等
-- **源成像**: 支持多种源成像算法，包括最小L2范数和时空算法
-- **可视化**: 提供丰富的可视化功能，包括 EEG 显示、皮层显示、源成像结果可视化
+Use MATLAB R2022b or later with Signal Processing Toolbox. Some wavelet features also require Wavelet Toolbox.
 
-### 算法库
+> [!IMPORTANT]
+> 启动时，SEAL 会检查每个注册项能否在本项目的 `Algorithms/` 中找到求解器。当前版本有部分注册项缺少对应的求解器，初始化会在 `seal_IRES` 处停止。请先核对[注册文件和求解器](#algorithms)。
+>
+> At startup, SEAL checks that every registered solver resolves inside this project's `Algorithms/` directory. Some registered solvers are missing from the current checkout, so initialization stops at `seal_IRES`. Check the [registry and solver files](#algorithms) before running the examples.
 
-[Registry V2](Algorithms/registry/README.md) 提供 41 个独立注册的算法，包括 MNE、sLORETA、eLORETA、LCMV、MCMV、FOCUSS、DeESI、SmoothChampagne 和 uSTAR。发行版的 `Algorithms/` 使用 MATLAB P-code，包含注册函数、求解器和参考模型生成器。安装时请保留目录层级。
+### 安装与启动 · Installation and launch
 
-### 预处理功能
+下载并解压仓库 ZIP，或使用 Git 克隆仓库。保留原有的目录层级。
 
-- **滤波**: 高通、低通、带通、带阻滤波器
-- **降采样**: 降低采样率
-- **重参考**: 重新参考
-- **插值**: 插值处理
-- **拉普拉斯**: 拉普拉斯变换
-
-## 快速开始
-
-### 环境要求
-- MATLAB R2022b 或更高版本
-- Signal Processing Toolbox
-- Wavelet Toolbox（optional）
-
-### 安装
-
-克隆仓库，或在 GitHub 下载并解压 ZIP。
+Download and extract the repository ZIP, or clone it with Git. Keep the directory structure intact.
 
 ```bash
 git clone https://github.com/ZJUNeural/SEAL.git
 cd SEAL
 ```
 
-在 MATLAB 中进入包含 `SEAL.m` 的仓库根目录。从其他工作目录启动时，先用 `addpath` 添加该根目录。
+在 MATLAB 中进入包含 `SEAL.m` 的仓库根目录，运行以下命令打开界面。从其他目录启动时，先用 `addpath` 添加仓库根目录即可。
 
-### 使用 GUI
+In MATLAB, open the repository root containing `SEAL.m` and run the command below. If you are working elsewhere, use `addpath` to add just the repository root first.
 
 ```matlab
 SEAL
 ```
 
-启动入口自动加载主工程的节点、算法、数据生成、评价和 Monte Carlo 模块。只将 `app` 目录加入路径的旧脚本仍可调用 `SEAL()`。避免递归添加整个仓库，以免混入嵌套工程和测试中的同名函数。启动不会切换工作目录或执行 `savepath`。
+启动程序会加载所需模块，保留当前工作目录，且不会调用 `savepath`。旧脚本仍可通过 `app/SEAL.m` 启动。请避免递归加载整个仓库，以免测试文件或其他副本中的同名函数干扰运行。
 
-## 统一算法执行策略
+The launcher loads the required modules, keeps the current working directory, and leaves the saved MATLAB path unchanged. Older scripts can still use `app/SEAL.m`. Avoid adding the entire repository recursively, since tests or other copies can introduce functions with the same names.
 
-GUI、Quick API 和文件夹批处理均通过统一的 `ExecutionPolicy` 规定试次处理与噪声处理，避免同一算法因入口不同而采用隐含的执行语义。内置 profile 如下：
+### 图形界面 · Graphical interface
 
-| Profile | `TrialMode` | `NoiseStrategy` | 用途 |
-|---|---|---|---|
-| `canonical` | `independent` | `brainstorm` | 当前推荐配置，也是 GUI、Quick API 和文件夹批处理的默认配置 |
-| `legacy_quick` | `independent` | `brainstorm` | 保留旧版 Quick 默认执行路径，以及无效协方差和 `pass_through` 的兼容回退 |
-| `legacy_batch` | `concatenate` | `unwhitened` | 保留旧版批处理的未白化、跨试次拼接行为 |
+| 功能 · Feature | 中文 | English |
+| --- | --- | --- |
+| 数据管理 · Data management | 按项目、协议和会话组织记录。节点保存元数据和文件路径，大型数据按需加载。 | Organize recordings by project, protocol, and session. Nodes store metadata and file paths, while large datasets load on demand. |
+| 导入与预处理 · Import and preprocessing | 导入 EEG/MEG 数据，进行高通、低通、带通或带阻滤波、降采样、重参考、插值和表面拉普拉斯变换。 | Import EEG/MEG recordings and apply high-pass, low-pass, band-pass, or band-stop filters, downsampling, re-referencing, interpolation, and surface Laplacian transforms. |
+| 成像与可视化 · Imaging and visualization | 选择逆解算法，查看 EEG 波形、皮层模型和源估计。 | Choose an inverse solver and inspect EEG traces, cortical surfaces, and estimated sources. |
 
-`TrialMode` 可设为 `independent`（逐试次执行）、`concatenate`（沿时间拼接）或 `reject`（拒绝三维多试次输入）。`NoiseStrategy` 支持 `brainstorm`、`precomputed`、`baseline`、`data_cov`、`identity`、`pass_through` 和 `unwhitened`。GUI 默认采用 `canonical`，但其 `NoiseStrategy` 由界面中的噪声处理选项决定，初始值为 `brainstorm`。
+<a id="algorithms"></a>
+## 算法与注册表 · Algorithms and registry
 
-对三维数据估计 baseline 协方差时，框架先按 trial 顺序展平数据，再使用展平序列最前面的 `BaselineSamples` 个样本；它并不分别提取每个 trial 的 baseline。缺失或无效噪声协方差的处理由 policy 中的对应 fallback 字段显式决定。
+[Registry V2](Algorithms/registry/README.md) 为每个算法保留独立的注册文件。发行版使用 MATLAB P-code（`.p`）分发求解器、注册函数和参考模型生成器。算法包括 MNE、sLORETA、eLORETA、LCMV、MCMV、FOCUSS、DeESI、SmoothChampagne 和 uSTAR。
 
-GUI 将一个算法的全部 trial 作为一次可追踪执行：`independent` 表示 solver 仍逐 trial 求解，但只有该算法的全部 trial 完成后才进入逐 trial 保存。因此，solver 阶段的失败或取消以“算法”为原子单位，而保存阶段的错误仍按 trial 记录。
+[Registry V2](Algorithms/registry/README.md) gives each algorithm its own registration file. The distribution ships solvers, registration functions, and reference model generators as MATLAB P-code (`.p`). Methods include MNE, sLORETA, eLORETA, LCMV, MCMV, FOCUSS, DeESI, SmoothChampagne, and uSTAR.
 
-Quick API 可通过 profile 或单项覆盖指定策略：
+**检查安装 · Check your installation**
+
+在仓库根目录运行以下代码，可列出缺少本地求解器的注册项。若显示空表，说明注册表中列出的求解器都能在当前算法目录下找到。
+
+Run this check from the repository root to list registrations whose solvers cannot be found in the local algorithm directory. An empty table means that all registered solvers resolve there.
+
+```matlab
+algoDir = fullfile(pwd, 'Algorithms');
+addpath(genpath(algoDir), '-begin');
+catalog = seal_getAlgorithmCatalog('refresh');
+ids = string({catalog.Algorithms.ID})';
+solvers = string(arrayfun(@(s) s.Execution.Solver, catalog.Algorithms, ...
+    'UniformOutput', false))';
+files = arrayfun(@(name) string(which(char(name))), solvers);
+missing = ~startsWith(files, [algoDir filesep], 'IgnoreCase', ispc);
+disp(table(ids(missing), solvers(missing), 'VariableNames', {'ID','Solver'}))
+```
+
+**查看参数 · Inspect parameters**
+
+安装完整后，在无界面脚本中先初始化 SEAL。以下示例列出算法标识并读取 DeESI 的参数定义。部分算法需要额外的皮层几何信息、基矩阵或特征值，详见[扩展算法输入要求](Algorithms/registry/README.md#native-method-inputs)。
+
+With a complete installation, initialize SEAL before calling solvers from a script. This example lists algorithm IDs and retrieves the DeESI specification. Some methods require cortical geometry, a basis matrix, or eigenvalues. See [Native method inputs](Algorithms/registry/README.md#native-method-inputs) for the required fields and source orientations.
+
+```matlab
+seal_setupValidatedAlgorithmLibrary();
+catalog = seal_getAlgorithmCatalog('refresh');
+disp({catalog.Algorithms.ID});
+spec = seal_getAlgorithmSpec('DeESI');
+disp(spec.Parameters);
+```
+
+<a id="simulation"></a>
+## 仿真与回放 · Simulation and replay
+
+[Monte Carlo 示例](SEAL_MonteCarlo/README.md) 使用两组 BEM 仿真数据，分别运行 MNE、sLORETA 和 Champagne。程序重新生成数据并求解，比较两次运行的 6 行指标。回放一致时，`check.validation.status` 为 `"verified"`。
+
+The [Monte Carlo example](SEAL_MonteCarlo/README.md) runs MNE, sLORETA, and Champagne on two simulated BEM cases. It regenerates the data, reruns the solvers, and compares all six metric rows. A matching replay returns `"verified"` in `check.validation.status`.
+
+```matlab
+seal_setupValidatedAlgorithmLibrary();
+[results, check] = example_monte_carlo();
+disp(check.validation)
+```
+
+[基准模型](Algorithms/benchmarks) 包括边界元模型（BEM）和球模型。[模型目录](sample/data) 包含 4747 顶点模型及 `5/` 下的固定方向模型。发行包不含受试者原始 EEG 记录。
+
+The [benchmark models](Algorithms/benchmarks) include a boundary element model (BEM) and a spherical model. The [model directory](sample/data) contains a 4,747-vertex model and a fixed-orientation model under `5/`. The distribution excludes raw participant EEG recordings.
+
+## 算法执行策略 · Execution policy
+
+GUI、Quick API 和文件夹批处理通过 `ExecutionPolicy` 统一控制试次处理和噪声处理。默认配置为 `canonical`。GUI 会使用界面选定的噪声策略，初始值为 `brainstorm`。
+
+The GUI, Quick API, and folder batch runner use `ExecutionPolicy` to control trial handling and noise processing. All three default to `canonical`. The GUI uses the selected noise strategy, initially `brainstorm`.
+
+| Profile | `TrialMode` | `NoiseStrategy` | 用途 · Purpose |
+| --- | --- | --- | --- |
+| `canonical` | `independent` | `brainstorm` | 三个入口的默认设置 · Default for all three entry points |
+| `legacy_quick` | `independent` | `brainstorm` | 保留旧 Quick 对无效协方差和 `pass_through` 的回退行为 · Retains the original Quick fallbacks for invalid covariance and `pass_through` |
+| `legacy_batch` | `concatenate` | `unwhitened` | 沿时间拼接试次，跳过白化 · Concatenates trials in time and skips whitening |
+
+`TrialMode` 支持逐试次求解（`independent`）、沿时间拼接（`concatenate`）或拒绝三维多试次输入（`reject`）。在 GUI 中，逐试次求解时，程序会等当前算法的全部试次求解完成后再逐个保存。求解失败或取消会终止该算法的本次执行，保存错误则按试次记录。
+
+`TrialMode` can solve trials separately (`independent`), join them along the time axis (`concatenate`), or reject three-dimensional input (`reject`). In independent mode, the GUI finishes solving all trials for an algorithm before saving each trial. A solver failure or cancellation stops that algorithm's run. The GUI records save errors per trial.
+
+**噪声策略 · Noise strategies**
+
+`brainstorm` · `precomputed` · `baseline` · `data_cov` · `identity` · `pass_through` · `unwhitened`
+
+估计三维数据的基线协方差时，SEAL 按试次顺序展平数据，只取整段序列开头的 `BaselineSamples` 个样本。协方差缺失或无效时，处理方式取决于所选策略的回退设置。
+
+For baseline covariance estimation on three-dimensional data, SEAL flattens the trials in order and takes the first `BaselineSamples` samples of the entire sequence. The policy's fallback settings govern missing or invalid covariance estimates.
+
+**调用示例 · API examples**
+
+将 `packagePath` 设为输入包路径，便可在 Quick API 中覆盖单项设置。开发者也可以向共享执行入口传入算法标识、上下文和参数。该入口对数据、导联场和传感器空间资源应用一致的变换，再运行求解器并投影输出。
+
+Set `packagePath` to the input package path to override individual Quick API settings. Developers can also pass an algorithm ID, context, and parameters to the shared runner. It applies consistent transformations to the data, leadfield, and sensor-space resources before solving and projecting the output.
 
 ```matlab
 out = seal_runQuickSourceImaging(packagePath, ...
@@ -85,85 +145,49 @@ out = seal_runQuickSourceImaging(packagePath, ...
     'NoiseStrategy', 'data_cov');
 ```
 
-算法开发者可直接调用共享执行入口；该入口依次完成策略解析、数据、leadfield 与传感器空间辅助资源的一致变换、注册算法执行和输出投影：
-
 ```matlab
 execution = seal_executeAlgorithmWithPolicy( ...
     algorithmID, context, parameterOverrides, 'canonical');
 ```
 
-保存的结果元数据包含 `ExecutionPolicy`、`ExecutionPolicyReport` 和 `NoiseWhitening`；`ExecutionSummary` 同时记录 `TrialMode`、`TrialCount` 及紧凑的策略与白化 provenance。Quick 结果中的 `AlgorithmInfo` 也是紧凑摘要，不持久化完整白化矩阵、逆算子或其他大型 solver 中间量。
+结果元数据包含 `ExecutionPolicy`、`ExecutionPolicyReport` 和 `NoiseWhitening`。`ExecutionSummary` 记录试次模式、数量及白化设置。Quick 的 `AlgorithmInfo` 只保存摘要，省去完整白化矩阵、逆算子及其他大型中间量。
 
-## 项目结构
+Result metadata includes `ExecutionPolicy`, `ExecutionPolicyReport`, and `NoiseWhitening`. The `ExecutionSummary` records the trial mode, trial count, and whitening settings. Quick results store a compact `AlgorithmInfo` summary that omits the full whitening matrix, inverse operator, and other large intermediate arrays.
 
-| 目录 | 内容 |
-| --- | --- |
-| [app](app) 和 [docImg](docImg) | 图形界面、预处理窗口和图标 |
-| [core](core) 和 [utilities](utilities) | 节点、元数据、执行策略、批处理与实用函数 |
-| [Algorithms](Algorithms) | Registry V2、算法及两套基准模型 |
-| [DataGeneration](DataGeneration) | 源活动、波形、传感器信号与噪声生成 |
-| [Validation](Validation) | 源成像评价指标 |
-| [SEAL_MonteCarlo](SEAL_MonteCarlo) | 仿真计划、算法对比及回放 |
-| [sample/data](sample/data) | 默认皮层和导联场模型 |
-| [external](external) | 第三方辅助函数 |
-| [test](test) 和 [tools](tools) | 测试和 Benchmark 工具 |
+<a id="documentation"></a>
+## 项目结构与文档 · Repository and documentation
 
-## 文档
+| 目录 · Directory | 中文 | English |
+| --- | --- | --- |
+| [app](app) · [docImg](docImg) | 图形界面、预处理窗口和图标 | GUI, preprocessing windows, and icons |
+| [core](core) · [utilities](utilities) | 节点、元数据、执行策略、批处理和工具函数 | Nodes, metadata, execution policies, batch processing, and utilities |
+| [Algorithms](Algorithms) | 注册表、求解器和参考模型 | Registry, solvers, and reference models |
+| [DataGeneration](DataGeneration) | 源活动、波形、传感器信号和噪声生成 | Source, waveform, sensor signal, and noise generation |
+| [Validation](Validation) | 源成像评价指标 | Source imaging metrics |
+| [SEAL_MonteCarlo](SEAL_MonteCarlo) | 仿真计划、算法对比和回放 | Simulation plans, solver comparisons, and replay |
+| [sample/data](sample/data) | 皮层及导联场模型 | Cortical surfaces and leadfield models |
+| [external](external) | 第三方辅助函数 | Third-party helper functions |
+| [test](test) · [tools](tools) | 测试和基准评测工具 | Tests and benchmarking tools |
 
-- [项目文档](docs/document.md) - 完整的项目文档
-- [项目结构](docs/proj_structure.md) - 项目结构说明
-- [数据字典](docs/data_dict.md) - 数据字典文档
-- [存储结构](docs/storage_structure.md) - 存储结构说明
-- [需求分析](docs/requirements_analysis.md) - 需求分析文档
-- [编码规范](docs/coding_standards.md) - 编码规范文档
+[项目概览 · Overview](docs/document.md) · [项目结构 · Structure](docs/proj_structure.md) · [数据字典 · Data dictionary](docs/data_dict.md) · [存储结构 · Storage](docs/storage_structure.md) · [需求分析 · Requirements](docs/requirements_analysis.md) · [编码规范 · Coding standards](docs/coding_standards.md)
 
-## 开发指南
+### 开发与扩展 · Development and extensions
 
-### 代码规范
+- **节点 · Nodes** — 节点树采用组合模式。新增节点时继承 [BaseNode](core/nodes/BaseNode.m)，实现抽象属性和方法，创建相应的 Info 类，并在父节点中接入子节点管理。
 
-- 变量和函数名：使用驼峰式命名，例如 myVariable，calculateSum
-- 常量：使用大写字母和下划线，例如 MAX_SIZE
-- 类名：使用帕斯卡命名法，即每个单词首字母大写，例如 MyClass，NodeData
-- 文件名：通常与文件中的主要函数或类名相同，使用驼峰
+  The node tree uses the composite pattern. Extend [BaseNode](core/nodes/BaseNode.m), implement its abstract properties and methods, create the corresponding Info class, and add child management to the parent node.
+- **算法 · Algorithms** — 按 [Registry V2](Algorithms/registry/README.md) 定义独立注册项，并查阅[执行接口](core/functional/algorithm_execution/README.md)了解参数绑定与输出格式。
 
-详细的编码规范请参考 [编码规范](docs/coding_standards.md)。
+  Define a separate registration for each solver using [Registry V2](Algorithms/registry/README.md). The [execution interface](core/functional/algorithm_execution/README.md) describes input binding and output formats.
+- **预处理 · Preprocessing** — 在 [core/functional](core/functional) 实现处理函数，并在 GUI 中添加相应控件。
 
-### 设计模式
+  Implement preprocessing functions in [core/functional](core/functional) and expose the corresponding controls in the GUI.
 
-- **抽象工厂模式**: 节点创建使用静态工厂方法
-- **组合模式**: 树形节点系统
-- **模板方法模式**: BaseNode定义抽象方法，子类实现具体逻辑
+### 测试 · Tests
 
-### 扩展指南
+在仓库根目录运行以下测试，检查独立注册项和 Monte Carlo 功能。部分历史开发测试需要算法源码或本地数据。
 
-#### 添加新节点
-
-1. 继承 `BaseNode` 类
-2. 实现抽象属性 `type` 和 `name`
-3. 实现抽象方法 `load()`、`unload()`、`open()`、`save()`、`deleteFromDisk()`
-4. 创建对应的 Info 类
-5. 在父节点中添加子节点管理方法
-
-#### 查看算法与扩展接口
-
-在 MATLAB 中进入仓库根目录后运行以下命令，查看算法标识及参数。开发者可参考 [Registry V2](Algorithms/registry/README.md) 的注册接口。
-
-```matlab
-seal_setupValidatedAlgorithmLibrary();
-catalog = seal_getAlgorithmCatalog('refresh');
-disp({catalog.Algorithms.ID});
-spec = seal_getAlgorithmSpec('DeESI');
-```
-
-#### 添加新预处理功能
-
-1. 在 `core/functional/` 目录下创建新功能文件
-2. 实现功能逻辑
-3. 在GUI中添加预处理界面
-
-## 测试
-
-在 MATLAB 中进入仓库根目录，运行发行版的注册与 Monte Carlo 测试。
+Run these tests from the repository root to check independent registrations and Monte Carlo workflows. Some historical development tests require solver source files or local datasets.
 
 ```matlab
 results = runtests('test/TestIndependentAlgorithmRegistry.m');
@@ -172,64 +196,28 @@ results = runtests('SEAL_MonteCarlo/tests/SealMonteCarloTest.m');
 assertSuccess(results);
 ```
 
-历史开发测试中有些会直接读取算法源码或本地数据。在 P-code 版中请优先使用上述测试。
+<a id="contributors"></a>
+## 贡献者 · Contributors
 
-## 示例数据
+| 贡献者 · Contributor | 主要贡献 | Contributions |
+| --- | --- | --- |
+| Zhenchen Huang | 图形界面与部分后端算法开发 | GUI development and backend algorithm implementation |
+| Zhao Feng | 源成像算法开发 | Source imaging algorithm development |
+| Yihui Wang | 软件架构与程序框架搭建 | Software architecture and framework development |
+| OpenAI Codex | AI 辅助代码重构、算法集成、回归测试与实验复现自动化 | AI assistance with refactoring, algorithm integration, regression testing, and reproducible experiment workflows |
 
-[Monte Carlo 示例](SEAL_MonteCarlo/README.md) 使用仓库自带的模型生成仿真数据，并核对回放结果。
+## 许可证与致谢 · License and acknowledgments
 
-```matlab
-seal_setupValidatedAlgorithmLibrary();
-[results, check] = example_monte_carlo();
-disp(check.validation)
-```
+项目采用 [MIT 许可证](LICENSE)。感谢 [EEGLAB](https://sccn.ucsd.edu/eeglab/)、[Brainstorm](https://neuroimage.usc.edu/brainstorm/) 和 [Newtopoplot](https://www.mathworks.com/matlabcentral/fileexchange/17287-newtopoplot) 的开发者。仓库随附部分 ICA、导联场处理和地形图绘制函数。第三方声明见相应文件及[上游许可目录](docs/algorithm_upgrade/upstream_notices)。
 
-`Algorithms/benchmarks/` 提供 BEM 和球模型，`sample/data/` 提供 4747 顶点模型和 `5/` 下的固定方向模型。发行包未附带受试者原始 EEG 数据。
+SEAL uses the [MIT License](LICENSE). We thank the developers of EEGLAB, Brainstorm, and Newtopoplot. The repository includes selected functions for ICA, leadfield processing, and topographic plotting. See the individual files and [upstream notices](docs/algorithm_upgrade/upstream_notices) for third-party terms.
 
-## 外部依赖
+## 更新日志 · Changelog
 
-### Newtopoplot1.1
-拓扑图插件，提供EEG拓扑图绘制功能。
+| 日期 · Date | 中文 | English |
+| --- | --- | --- |
+| 2026-04-21 | 完成工具箱基本功能，修复多项交互问题 | Completed the core toolbox features and fixed usability issues |
+| 2026-01-31 | 重构节点系统，建立数据字典，更新项目结构说明 | Refactored the node system, added the data dictionary, and updated the project structure guide |
+| 2025-11-01 | 改进界面交互、路径处理和文件覆盖逻辑 | Improved GUI interactions, path handling, and file overwrite behavior |
 
-### Brainstorm
-Brainstorm工具，提供部分辅助功能。
-
-### EEGLAB
-EEGLAB工具，提供ICA等功能。
-
-## 贡献
-
-Zhenchen Huang : 前端代码支持及部分后端算法支持
-Zhao Feng ：算法代码支持
-Yihui Wang : 程序框架搭建
-
-## 许可证
-
-请参阅 [仓库许可证](LICENSE) 和 [SEAL 原始版权及许可声明](LICENSE-SEAL)。第三方组件的声明见相应文件及[上游许可目录](docs/algorithm_upgrade/upstream_notices)。
-
-## 致谢
-
-感谢以下开源项目：
-- [EEGLAB](https://sccn.ucsd.edu/eeglab/)
-- [Brainstorm](https://neuroimage.usc.edu/brainstorm/)
-- [Newtopoplot](https://www.mathworks.com/matlabcentral/fileexchange/17287-newtopoplot)
-
-## 更新日志
-
-### 2026/04/21
-- 完成工具箱基本功能
-- 修复大量使用体验bug
-
-### 2026/01/31
-- 完成节点系统重构
-- 建立完整的数据字典
-- 更新项目结构文档
-
-### 2025/11/01
-- 增强鲁棒性
-- 改进交互逻辑
-- 修复大量路径和覆写异常
-
----
-
-**注意**: 本项目仍在积极开发中，API 可能会发生变化。
+项目仍在开发中，API 可能调整。SEAL is under active development and its APIs may change.
